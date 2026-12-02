@@ -6,15 +6,14 @@ using System.Threading.Tasks;
 
 public class Catalogo
 {
-    Dictionary<string, Produto> produtos;
+    private Dictionary<string, Produto> produtos;
 
     public Catalogo()
     {
-        //inicializar o dicitionary e carregar com o csv
         produtos = new Dictionary<string, Produto>();
     }
 
-    public void AdicionarProduto(Produto p)
+    public void AdicionarProduto(string sku, Produto p)
     {
         if (produtos.ContainsKey(p.CodigoSku))
         {
@@ -22,7 +21,7 @@ public class Catalogo
         }
         else
         {
-            produtos.Add(p.CodigoSku, p);
+            produtos.Add(sku, p);
         }
     }
     public Produto BuscarPorSKU(string sku)
@@ -37,5 +36,15 @@ public class Catalogo
             throw new Exception("Erro! Produto não Encontrado!");
         }
     }
-    
+    public int QuantidadeProdutos()
+    {
+        return produtos.Count();
+    }
+
+    public bool ContemChave(string chave)
+    {
+        return produtos.ContainsKey(chave);
+    }
+
+    //fazer metodo pareciso com o da linha 32
 }
