@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 public class Catalogo
 {
     private Dictionary<string, Produto> produtos;
+    private AVL avl = new AVL();
 
     public Catalogo()
     {
@@ -22,6 +23,22 @@ public class Catalogo
         else
         {
             produtos.Add(sku, p);
+            avl.Inserir(p);
+        }
+    }
+    public Produto RemoverProduto(string sku)
+    {
+        Produto pRemovido;
+        if (produtos.ContainsKey(sku))
+        {
+            pRemovido = produtos[sku];
+            produtos.Remove(sku);
+            avl.Remover(pRemovido);
+            return pRemovido;
+        }
+        else
+        {
+            throw new Exception("Erro! Produto não Encontrado!");
         }
     }
     public Produto BuscarPorSKU(string sku)
@@ -46,5 +63,11 @@ public class Catalogo
         return produtos.ContainsKey(chave);
     }
 
-    //fazer metodo pareciso com o da linha 32
+    public void ListarTodosOsProdutos()
+    {
+        Console.WriteLine("====================================================================");
+        foreach (Produto p in produtos.Values)
+            Console.WriteLine(p.ToString() + " ");
+        Console.WriteLine("====================================================================");
+    }
 }

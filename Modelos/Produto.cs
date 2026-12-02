@@ -1,4 +1,4 @@
-public class Produto
+public class Produto : IComparable<Produto>
 {
     public string CodigoSku { get; set; } = "";
     public string Nome { get; set; } = "";
@@ -7,18 +7,15 @@ public class Produto
     public int PesoEmGramas { get; set; }
     public string Chave => CodigoSku;
 
-    public Produto FromCsv(string linha)
-    {
-        //implementar depois
-    }
-    public string ToCsv
-    {
-        //implementar depois
-    }
-
     public override string ToString()
     {
         return ("${CodigoSku} || {Nome} || {Categoria} || {Preco} || {PesoEmGramas}");
+    }
+
+    public int CompareTo(Produto outro)
+    {
+        if (outro == null) return 1;
+        return string.Compare(this.CodigoSku, outro.CodigoSku, StringComparison.OrdinalIgnoreCase);
     }
 
 }

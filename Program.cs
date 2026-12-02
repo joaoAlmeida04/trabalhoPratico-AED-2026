@@ -4,6 +4,7 @@ class Program
     static void Main()
     {
         Catalogo CatalogoDeProdutos = new Catalogo();
+
         if (!CarregarProdutos(CatalogoDeProdutos))
             return;
 
@@ -21,7 +22,7 @@ class Program
             switch (Console.ReadLine())
             {
                 case "1":
-                    BuscarProduto(CatalogoDeProdutos);
+                    
                     break;
                 case "2":
                 case "3":
@@ -92,7 +93,7 @@ class Program
             produto.Categoria = campos[2];
             produto.Preco = preco;
             produto.PesoEmGramas = peso;
-            c.AdicionarProduto(produto.CodigoSku, produto);
+            c.AdicionarProduto(produto.CodigoSku, produto);    
         }
 
         return true;
@@ -119,27 +120,5 @@ class Program
             centavos *= 10;
 
         return reais + centavos / 100m;
-    }
-
-    static void BuscarProduto(Catalogo c)
-    {
-        Console.Write("Digite o SKU do produto: ");
-        string? codigo = Console.ReadLine();
-        if (codigo == null)
-            return;
-
-        codigo = codigo.Trim();
-        if (!c.ContemChave(codigo))
-        {
-            Console.WriteLine("Produto não encontrado.");
-            return;
-        }
-
-        Produto produto = c.BuscarPorSKU(codigo);
-        Console.WriteLine($"SKU: {produto.CodigoSku}");
-        Console.WriteLine($"Nome: {produto.Nome}");
-        Console.WriteLine($"Categoria: {produto.Categoria}");
-        Console.WriteLine("Preço: R$ " + produto.Preco.ToString("F2").Replace('.', ','));
-        Console.WriteLine($"Peso: {produto.PesoEmGramas} g");
     }
 }
