@@ -1,4 +1,4 @@
-class Produto
+public class Produto
 {
     public string CodigoSku { get; set; } = "";
     public string Nome { get; set; } = "";
