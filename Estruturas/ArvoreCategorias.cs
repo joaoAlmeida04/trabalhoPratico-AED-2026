@@ -111,6 +111,75 @@ class ArvoreCategorias
         Console.WriteLine($"{no.Categoria} ({no.Quantidade} produtos)");
         MostrarEmOrdem(no.Direita);
     }
+    public bool Remover(string categoria, Produto produto)
+    {
+        NoCategoria? no = BuscarNo(categoria);
+        if (no == null)
+            return false;
+
+        NoProduto? anterior = null;
+        NoProduto? atual = no.Primeiro;
+
+        while (atual != null && atual.Produto != produto)
+        {
+            anterior = atual;
+            atual = atual.Proximo;
+        }
+
+        if (atual == null)
+            return false;
+
+        if (anterior == null)
+            no.Primeiro = atual.Proximo;
+        else
+            anterior.Proximo = atual.Proximo;
+
+        if (atual == no.Ultimo)
+            no.Ultimo = anterior;
+
+        no.Quantidade--;
+
+        if (no.Quantidade == 0)
+        {
+            raiz = RemoverNo(raiz, categoria);
+            quantidadeCategorias--;
+        }
+
+        return true;
+    }
+
+    private NoCategoria? RemoverNo(NoCategoria? no, string categoria)
+    {
+        if (no == null)
+            return null;
+
+        int comparacao = string.Compare(categoria, no.Categoria, StringComparison.OrdinalIgnoreCase);
+
+        if (comparacao < 0)
+            no.Esquerda = RemoverNo(no.Esquerda, categoria);
+        else if (comparacao > 0)
+            no.Direita = RemoverNo(no.Direita, categoria);
+        else
+        {
+            if (no.Esquerda == null)
+                return no.Direita;
+            if (no.Direita == null)
+                return no.Esquerda;
+
+            NoCategoria sucessor = no.Direita;
+            while (sucessor.Esquerda != null)
+                sucessor = sucessor.Esquerda;
+
+            no.Categoria = sucessor.Categoria;
+            no.Primeiro = sucessor.Primeiro;
+            no.Ultimo = sucessor.Ultimo;
+            no.Quantidade = sucessor.Quantidade;
+
+            no.Direita = RemoverNo(no.Direita, sucessor.Categoria);
+        }
+
+        return no;
+    }
 }
 class NoProduto
 {
