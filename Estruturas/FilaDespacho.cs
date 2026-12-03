@@ -64,6 +64,17 @@ class FilaDespacho
         return pedidos[inicio];
     }
 
+    public void Cancelar(Pedido pedido)
+    {
+        int total = quantidade;
+        for (int i = 0; i < total; i++)
+        {
+            Pedido atual = Desenfileirar()!;
+            if (atual != pedido)
+                Enfileirar(atual);
+        }
+    }
+
     public void Mostrar()
     {
         if (EstaVazia())
@@ -76,7 +87,7 @@ class FilaDespacho
         {
             Pedido? pedido = pedidos[(inicio + i) % pedidos.Length];
             if (pedido != null)
-                Console.WriteLine($"{i + 1}º - Pedido {pedido.Codigo} | Cliente: {pedido.NomeCliente}");
+                Console.WriteLine($"{i + 1}. Pedido {pedido.Codigo} | Cliente: {pedido.NomeCliente}");
         }
     }
 

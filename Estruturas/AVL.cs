@@ -4,7 +4,7 @@ using System.Collections.Generic;
 class No
 {
     public Produto elemento;
-    public No esq, dir;
+    public No? esq, dir;
     public int nivel;
 
     public No(Produto elemento)
@@ -12,10 +12,10 @@ class No
         this.elemento = elemento;
         this.esq = null;
         this.dir = null;
-        nivel = 0;
+        nivel = 1;
     }
 
-    public No(Produto elemento, No esq, No dir, int nivel)
+    public No(Produto elemento, No? esq, No? dir, int nivel)
     {
         this.elemento = elemento;
         this.esq = esq;
@@ -28,7 +28,7 @@ class No
         this.nivel = 1 + Math.Max(GetNivel(esq), GetNivel(dir));
     }
 
-    public static int GetNivel(No no)
+    public static int GetNivel(No? no)
     {
         return (no == null) ? 0 : no.nivel;
     }
@@ -36,19 +36,19 @@ class No
 
 class AVL
 {
-    public No raiz;
+    public No? raiz;
 
     public AVL()
     {
         raiz = null;
     }
 
-    public Produto Pesquisar(Produto x)
+    public Produto? Pesquisar(Produto x)
     {
         return ContemProduto(raiz, x) ? x : null;
     }
 
-    private bool ContemProduto(No i, Produto x)
+    private bool ContemProduto(No? i, Produto x)
     {
         if (i == null) return false;
         if (ReferenceEquals(i.elemento, x)) return true;
@@ -66,7 +66,7 @@ class AVL
         raiz = Inserir(x, raiz);
     }
 
-    private No Inserir(Produto x, No i)
+    private No Inserir(Produto x, No? i)
     {
         if (i == null)
         {
@@ -89,7 +89,7 @@ class AVL
         raiz = Remover(x, raiz);
     }
 
-    private No Remover(Produto x, No i)
+    private No? Remover(Produto x, No? i)
     {
         if (i == null)
         {
@@ -113,11 +113,11 @@ class AVL
         }
         else if (i.dir == null)
         {
-            i = i.esq;
+            return i.esq;
         }
         else if (i.esq == null)
         {
-            i = i.dir;
+            return i.dir;
         }
         else
         {
@@ -134,7 +134,7 @@ class AVL
         Console.WriteLine("]");
     }
 
-    public void CaminharCentral(No i)
+    public void CaminharCentral(No? i)
     {
         if (i != null)
         {
@@ -151,7 +151,7 @@ class AVL
         Console.WriteLine("]");
     }
 
-    public void CaminharPre(No i)
+    public void CaminharPre(No? i)
     {
         if (i != null)
         {
@@ -169,7 +169,7 @@ class AVL
         Console.WriteLine("]");
     }
 
-    public void CaminharPos(No i)
+    public void CaminharPos(No? i)
     {
         if (i != null)
         {
@@ -179,66 +179,53 @@ class AVL
         }
     }
 
-    public No MaiorEsq(No i, No j)
+    public No? MaiorEsq(No i, No j)
     {
         if (j.dir == null)
         {
             i.elemento = j.elemento;
-            j = j.esq;
+            return j.esq;
         }
-        else
-        {
-            j.dir = MaiorEsq(i, j.dir);
-        }
-
+        j.dir = MaiorEsq(i, j.dir);
         return Balancear(j);
     }
 
     public No Balancear(No no)
     {
-        if (no != null)
+        int fator = No.GetNivel(no.dir) - No.GetNivel(no.esq);
+
+        if (Math.Abs(fator) <= 1)
         {
-            int fator = No.GetNivel(no.dir) - No.GetNivel(no.esq);
-
-            if (Math.Abs(fator) <= 1)
-            {
-                no.SetNivel();
-            }
-            else if (fator == 2)
-            {
-                int fatorFilhoDir = No.GetNivel(no.dir.dir) -
-                No.GetNivel(no.dir.esq);
-
-                if (fatorFilhoDir == -1)
-                {
-                    no.dir = RotacionarDir(no.dir);
-                }
-                no = RotacionarEsq(no);
-            }
-            else if (fator == -2)
-            {
-                int fatorFilhoEsq = No.GetNivel(no.esq.dir) -
-                No.GetNivel(no.esq.esq);
-
-                if (fatorFilhoEsq == 1)
-                {
-                    no.esq = RotacionarEsq(no.esq);
-                }
-                no = RotacionarDir(no);
-            }
-            else
-            {
-                throw new Exception(
-                "Erro no No(" + no.elemento + ") com fator de balanceamento(" + fator + ") invalido!");
-            }
+            no.SetNivel();
         }
+        else if (fator == 2)
+        {
+            No direita = no.dir!;
+            int fatorFilhoDir = No.GetNivel(direita.dir) - No.GetNivel(direita.esq);
+            if (fatorFilhoDir == -1)
+                no.dir = RotacionarDir(direita);
+            no = RotacionarEsq(no);
+        }
+        else if (fator == -2)
+        {
+            No esquerda = no.esq!;
+            int fatorFilhoEsq = No.GetNivel(esquerda.dir) - No.GetNivel(esquerda.esq);
+            if (fatorFilhoEsq == 1)
+                no.esq = RotacionarEsq(esquerda);
+            no = RotacionarDir(no);
+        }
+        else
+        {
+            throw new Exception("Erro no nó " + no.elemento + ": fator de balanceamento inválido (" + fator + ").");
+        }
+
         return no;
     }
 
     public No RotacionarDir(No no)
     {
-        No noEsq = no.esq;
-        No noEsqDir = noEsq.dir;
+        No noEsq = no.esq!;
+        No? noEsqDir = noEsq.dir;
         noEsq.dir = no;
         no.esq = noEsqDir;
         no.SetNivel();
@@ -248,8 +235,8 @@ class AVL
 
     public No RotacionarEsq(No no)
     {
-        No noDir = no.dir;
-        No noDirEsq = noDir.esq;
+        No noDir = no.dir!;
+        No? noDirEsq = noDir.esq;
         noDir.esq = no;
         no.dir = noDirEsq;
         no.SetNivel();
@@ -264,7 +251,7 @@ class AVL
         return resultado;
     }
 
-    private void BuscarPorFaixaDePreco(No no, decimal precoMinimo, decimal precoMaximo, List<Produto> resultado)
+    private void BuscarPorFaixaDePreco(No? no, decimal precoMinimo, decimal precoMaximo, List<Produto> resultado)
     {
         if (no == null)
             return;

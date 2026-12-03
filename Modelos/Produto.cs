@@ -9,10 +9,10 @@ public class Produto : IComparable<Produto>
 
     public override string ToString()
     {
-        return ("${CodigoSku} || {Nome} || {Categoria} || {Preco} || {PesoEmGramas}");
+        return $"{CodigoSku} | {Nome} | {Categoria} | R$ {Preco:F2} | {PesoEmGramas} g";
     }
 
-    public int CompareTo(Produto outro)
+    public int CompareTo(Produto? outro)
     {
         if (outro == null) return 1;
         return string.Compare(this.CodigoSku, outro.CodigoSku, StringComparison.OrdinalIgnoreCase);
