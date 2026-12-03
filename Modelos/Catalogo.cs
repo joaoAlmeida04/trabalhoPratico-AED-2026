@@ -8,10 +8,12 @@ public class Catalogo
 {
     private Dictionary<string, Produto> produtos;
     private AVL avl = new AVL();
+    private LogService log;
 
-    public Catalogo()
+    public Catalogo(LogService log)
     {
         produtos = new Dictionary<string, Produto>();
+        this.log = log;
     }
 
     public void AdicionarProduto(string sku, Produto p)
@@ -24,6 +26,7 @@ public class Catalogo
         {
             produtos.Add(sku, p);
             avl.Inserir(p);
+            log.Registrar("Adicionar Produtos no Catalogo");
         }
     }
     public Produto RemoverProduto(string sku)
@@ -34,6 +37,7 @@ public class Catalogo
             pRemovido = produtos[sku];
             produtos.Remove(sku);
             avl.Remover(pRemovido);
+            log.Registrar("Remover Produtos do Catalogo");
             return pRemovido;
         }
         else

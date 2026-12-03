@@ -251,4 +251,8 @@ class AVL
         noDir.SetNivel(); 
         return noDir;
     }
+
+    //buscar por categoria
+
+    //buscar por faixa de preço
 }

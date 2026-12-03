@@ -3,7 +3,8 @@ class Program
 
     static void Main()
     {
-        Catalogo CatalogoDeProdutos = new Catalogo();
+        LogService log = new LogService("../trabalhoPratico-AED-2026/LOG/LogService.cs");
+        Catalogo CatalogoDeProdutos = new Catalogo(log);
 
         if (!CarregarProdutos(CatalogoDeProdutos))
             return;
@@ -22,7 +23,7 @@ class Program
             switch (Console.ReadLine())
             {
                 case "1":
-                    
+
                     break;
                 case "2":
                 case "3":
@@ -37,6 +38,8 @@ class Program
                     break;
             }
         }
+
+        log.Fechar();
     }
 
     static bool CarregarProdutos(Catalogo c)
@@ -93,7 +96,7 @@ class Program
             produto.Categoria = campos[2];
             produto.Preco = preco;
             produto.PesoEmGramas = peso;
-            c.AdicionarProduto(produto.CodigoSku, produto);    
+            c.AdicionarProduto(produto.CodigoSku, produto);
         }
 
         return true;
