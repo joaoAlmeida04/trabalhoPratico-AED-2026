@@ -24,6 +24,8 @@ class Program
                     BuscarProduto();
                     break;
                 case "2":
+                    MenuRotas.Abrir(produtos);
+                    break;
                 case "3":
                 case "4":
                     Console.WriteLine("Opção em desenvolvimento.");
