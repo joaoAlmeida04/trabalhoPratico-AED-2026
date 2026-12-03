@@ -7,10 +7,10 @@ class Pedido
 
     public decimal ValorTotal()
     {
-        
+        return 0;
     }
     public int pesoTotal()
     {
-        
+        return 0;
     }
 }

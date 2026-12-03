@@ -231,7 +231,6 @@ class AVL
     }
     public No RotacionarDir(No no)
     {
-        Console.WriteLine("Rotacionar DIR(" + no.elemento + ")");
         No noEsq = no.esq;
         No noEsqDir = noEsq.dir;
         noEsq.dir = no;
@@ -242,7 +241,6 @@ class AVL
     }
     public No RotacionarEsq(No no)
     {
-        Console.WriteLine("Rotacionar ESQ(" + no.elemento + ")");
         No noDir = no.dir;
         No noDirEsq = noDir.esq;
         noDir.esq = no;

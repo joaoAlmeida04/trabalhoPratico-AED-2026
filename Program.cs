@@ -3,7 +3,7 @@ class Program
 
     static void Main()
     {
-        LogService log = new LogService("../trabalhoPratico-AED-2026/LOG/LogService.cs");
+        LogService log = new LogService("../trabalhoPratico-AED-2026/LOG/log_logistica.txt");
         Catalogo CatalogoDeProdutos = new Catalogo(log);
 
         if (!CarregarProdutos(CatalogoDeProdutos))

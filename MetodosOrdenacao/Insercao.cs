@@ -14,9 +14,9 @@ public class Insercao
 
     public void Ordernar()
     {
-        for (int i = 1; i < n; i++)
+        for (int i = 1; i < array.Length; i++)
         {
-            int tmp = attay[i];
+            int tmp = array[i];
             int j = i - 1;
             while ((j >= 0) && (array[j] > tmp))
             {

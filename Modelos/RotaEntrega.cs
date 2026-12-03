@@ -9,19 +9,19 @@ class RotaEntrega
     }
     public bool RemoverPacote(Pedido pedido)
     {
-        
+        return true;
     }
     public Pedido BuscarPacote(int Id)
     {
-        
+        return null;
     }
 
     public bool MoverParacima(Pedido pedido)
     {
-        
+        return true;
     }
     public bool MoverParaBaixo(Pedido pedido)
     {
-        
+        return true;
     }
 }
