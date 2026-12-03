@@ -1,14 +1,16 @@
 class Program
 {
-    static Dictionary<string, Produto> produtos = new Dictionary<string, Produto>(StringComparer.OrdinalIgnoreCase);
 
     static void Main()
     {
-        if (!CarregarProdutos())
+        LogService log = new LogService("../trabalhoPratico-AED-2026/LOG/log_logistica.txt");
+        Catalogo CatalogoDeProdutos = new Catalogo(log);
+
+        if (!CarregarProdutos(CatalogoDeProdutos))
             return;
 
         Console.WriteLine("Sistema de Logística e Gestão de Entregas");
-        Console.WriteLine($"{produtos.Count} produtos carregados.");
+        Console.WriteLine($"{CatalogoDeProdutos.QuantidadeProdutos()} produtos carregados.");
 
         while (true)
         {
@@ -21,7 +23,7 @@ class Program
             switch (Console.ReadLine())
             {
                 case "1":
-                    BuscarProduto();
+
                     break;
                 case "2":
                 case "3":
@@ -36,9 +38,11 @@ class Program
                     break;
             }
         }
+
+        log.Fechar();
     }
 
-    static bool CarregarProdutos()
+    static bool CarregarProdutos(Catalogo c)
     {
         string caminho = Path.Combine(AppContext.BaseDirectory, "produtos_catalogo.csv");
         string[] linhas;
@@ -73,7 +77,7 @@ class Program
                 return false;
             }
 
-            if (produtos.ContainsKey(campos[0]))
+            if (c.ContemChave(campos[0]))
             {
                 Console.WriteLine($"SKU repetido: {campos[0]}.");
                 return false;
@@ -92,7 +96,7 @@ class Program
             produto.Categoria = campos[2];
             produto.Preco = preco;
             produto.PesoEmGramas = peso;
-            produtos.Add(produto.CodigoSku, produto);
+            c.AdicionarProduto(produto.CodigoSku, produto);
         }
 
         return true;
@@ -119,27 +123,5 @@ class Program
             centavos *= 10;
 
         return reais + centavos / 100m;
-    }
-
-    static void BuscarProduto()
-    {
-        Console.Write("Digite o SKU do produto: ");
-        string? codigo = Console.ReadLine();
-        if (codigo == null)
-            return;
-
-        codigo = codigo.Trim();
-        if (!produtos.ContainsKey(codigo))
-        {
-            Console.WriteLine("Produto não encontrado.");
-            return;
-        }
-
-        Produto produto = produtos[codigo];
-        Console.WriteLine($"SKU: {produto.CodigoSku}");
-        Console.WriteLine($"Nome: {produto.Nome}");
-        Console.WriteLine($"Categoria: {produto.Categoria}");
-        Console.WriteLine("Preço: R$ " + produto.Preco.ToString("F2").Replace('.', ','));
-        Console.WriteLine($"Peso: {produto.PesoEmGramas} g");
     }
 }

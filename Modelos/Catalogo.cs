@@ -1,0 +1,77 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+
+public class Catalogo
+{
+    private Dictionary<string, Produto> produtos;
+    private AVL avl = new AVL();
+    private LogService log;
+
+    public Catalogo(LogService log)
+    {
+        produtos = new Dictionary<string, Produto>();
+        this.log = log;
+    }
+
+    public void AdicionarProduto(string sku, Produto p)
+    {
+        if (produtos.ContainsKey(p.CodigoSku))
+        {
+            throw new Exception("Erro! Elemento já existe dentro do catalogo.");
+        }
+        else
+        {
+            produtos.Add(sku, p);
+            avl.Inserir(p);
+            log.Registrar("Adicionar Produtos no Catalogo");
+        }
+    }
+    public Produto RemoverProduto(string sku)
+    {
+        Produto pRemovido;
+        if (produtos.ContainsKey(sku))
+        {
+            pRemovido = produtos[sku];
+            produtos.Remove(sku);
+            avl.Remover(pRemovido);
+            log.Registrar("Remover Produtos do Catalogo");
+            return pRemovido;
+        }
+        else
+        {
+            throw new Exception("Erro! Produto não Encontrado!");
+        }
+    }
+    public Produto BuscarPorSKU(string sku)
+    {
+
+        if (produtos.ContainsKey(sku))
+        {
+            return produtos[sku];
+        }
+        else
+        {
+            throw new Exception("Erro! Produto não Encontrado!");
+        }
+    }
+    public int QuantidadeProdutos()
+    {
+        return produtos.Count();
+    }
+
+    public bool ContemChave(string chave)
+    {
+        return produtos.ContainsKey(chave);
+    }
+
+    public void ListarTodosOsProdutos()
+    {
+        Console.WriteLine("====================================================================");
+        foreach (Produto p in produtos.Values)
+            Console.WriteLine(p.ToString() + " ");
+        Console.WriteLine("====================================================================");
+    }
+}

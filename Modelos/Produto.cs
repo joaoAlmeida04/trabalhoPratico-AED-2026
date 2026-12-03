@@ -1,4 +1,4 @@
-class Produto
+public class Produto : IComparable<Produto>
 {
     public string CodigoSku { get; set; } = "";
     public string Nome { get; set; } = "";
@@ -6,4 +6,16 @@ class Produto
     public decimal Preco { get; set; }
     public int PesoEmGramas { get; set; }
     public string Chave => CodigoSku;
+
+    public override string ToString()
+    {
+        return ("${CodigoSku} || {Nome} || {Categoria} || {Preco} || {PesoEmGramas}");
+    }
+
+    public int CompareTo(Produto outro)
+    {
+        if (outro == null) return 1;
+        return string.Compare(this.CodigoSku, outro.CodigoSku, StringComparison.OrdinalIgnoreCase);
+    }
+
 }
