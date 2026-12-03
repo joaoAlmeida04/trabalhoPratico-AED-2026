@@ -1,16 +1,18 @@
 class Pedido
 {
-    public string Id { get; set; } = "";
-    public string nomeCliente { get; set; } = "";
-    public Produto produto;
-    public int quantidade;
+    public string Codigo { get; set; } = "";
+    public string NomeCliente { get; set; } = "";
+    public Produto Produto { get; set; } = new Produto();
+    public int Quantidade { get; set; }
+    public string NomeEntregador { get; set; } = "";
 
     public decimal ValorTotal()
     {
-        return 0;
+        return Produto.Preco * Quantidade;
     }
-    public int pesoTotal()
+
+    public long PesoTotal()
     {
-        return 0;
+        return (long)Produto.PesoEmGramas * Quantidade;
     }
 }

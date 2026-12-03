@@ -3,14 +3,29 @@ class Program
 
     static void Main()
     {
-        LogService log = new LogService("../trabalhoPratico-AED-2026/LOG/log_logistica.txt");
-        Catalogo CatalogoDeProdutos = new Catalogo(log);
+        string caminho = Path.GetFullPath("produtos_catalogo.csv");
+        if (!File.Exists(caminho))
+            caminho = Path.Combine(AppContext.BaseDirectory, "produtos_catalogo.csv");
+        string pastaLog = Path.Combine(Path.GetDirectoryName(caminho)!, "LOG");
+        Directory.CreateDirectory(pastaLog);
+        LogService log = new LogService(Path.Combine(pastaLog, "log_logistica.txt"));
+        try
+        {
+            Catalogo catalogo = new Catalogo(log);
+            if (CarregarProdutos(catalogo, caminho))
+                AbrirMenu(catalogo, caminho, log);
+        }
+        finally
+        {
+            log.Fechar();
+        }
+    }
 
-        if (!CarregarProdutos(CatalogoDeProdutos))
-            return;
-
+    static void AbrirMenu(Catalogo catalogo, string caminho, LogService log)
+    {
+        MenuRotas menuRotas = new MenuRotas(catalogo, log);
         Console.WriteLine("Sistema de Logística e Gestão de Entregas");
-        Console.WriteLine($"{CatalogoDeProdutos.QuantidadeProdutos()} produtos carregados.");
+        Console.WriteLine($"{catalogo.QuantidadeProdutos()} produtos carregados.");
 
         while (true)
         {
@@ -23,12 +38,16 @@ class Program
             switch (Console.ReadLine())
             {
                 case "1":
-
+                    MenuEstoque.Abrir(catalogo, caminho);
                     break;
                 case "2":
+                    menuRotas.Abrir();
+                    break;
                 case "3":
+                    menuRotas.ProcessarFila();
+                    break;
                 case "4":
-                    Console.WriteLine("Opção em desenvolvimento.");
+                    menuRotas.ConsultarHistorico();
                     break;
                 case "0":
                 case null:
@@ -39,12 +58,10 @@ class Program
             }
         }
 
-        log.Fechar();
     }
 
-    static bool CarregarProdutos(Catalogo c)
+    static bool CarregarProdutos(Catalogo c, string caminho)
     {
-        string caminho = Path.Combine(AppContext.BaseDirectory, "produtos_catalogo.csv");
         string[] linhas;
         try
         {
@@ -96,13 +113,13 @@ class Program
             produto.Categoria = campos[2];
             produto.Preco = preco;
             produto.PesoEmGramas = peso;
-            c.AdicionarProduto(produto.CodigoSku, produto);
+            c.AdicionarProduto(produto.CodigoSku, produto, false);
         }
 
         return true;
     }
 
-    static decimal LerPreco(string texto)
+    public static decimal LerPreco(string texto)
     {
         string[] partes = texto.Split('.');
         if (!long.TryParse(partes[0], out long reais) || reais < 0)

@@ -8,17 +8,20 @@ public class Catalogo
 {
     private Dictionary<string, Produto> produtos;
     private AVL avl = new AVL();
+    private ArvoreCategorias categorias = new ArvoreCategorias();
     private LogService log;
 
     public Catalogo(LogService log)
     {
-        produtos = new Dictionary<string, Produto>();
+        produtos = new Dictionary<string, Produto>(StringComparer.OrdinalIgnoreCase);
         this.log = log;
     }
 
-    public void AdicionarProduto(string sku, Produto p)
+    public void AdicionarProduto(string sku, Produto p, bool registrar = true)
     {
-        if (produtos.ContainsKey(p.CodigoSku))
+        if (!string.Equals(sku, p.CodigoSku, StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("O SKU deve corresponder ao código do produto.");
+        if (produtos.ContainsKey(sku))
         {
             throw new Exception("Erro! Elemento já existe dentro do catalogo.");
         }
@@ -26,7 +29,9 @@ public class Catalogo
         {
             produtos.Add(sku, p);
             avl.Inserir(p);
-            log.Registrar("Adicionar Produtos no Catalogo");
+            categorias.Inserir(p);
+            if (registrar)
+                log.Registrar($"Produto cadastrado: {sku}");
         }
     }
     public Produto RemoverProduto(string sku)
@@ -37,7 +42,10 @@ public class Catalogo
             pRemovido = produtos[sku];
             produtos.Remove(sku);
             avl.Remover(pRemovido);
-            log.Registrar("Remover Produtos do Catalogo");
+            categorias = new ArvoreCategorias();
+            foreach (Produto produto in produtos.Values)
+                categorias.Inserir(produto);
+            log.Registrar($"Produto removido: {sku}");
             return pRemovido;
         }
         else
@@ -59,12 +67,17 @@ public class Catalogo
     }
     public int QuantidadeProdutos()
     {
-        return produtos.Count();
+        return produtos.Count;
     }
 
     public bool ContemChave(string chave)
     {
         return produtos.ContainsKey(chave);
+    }
+
+    public Produto[] BuscarPorCategoria(string categoria)
+    {
+        return categorias.BuscarPorCategoria(categoria);
     }
 
     public void ListarTodosOsProdutos()
