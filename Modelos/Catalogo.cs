@@ -8,11 +8,8 @@ public class Catalogo
 {
     private Dictionary<string, Produto> produtos;
     private AVL avl = new AVL();
-<<<<<<< HEAD
     private ArvoreCategorias arvoreCat = new ArvoreCategorias();
-=======
-    private ArvoreCategorias categorias = new ArvoreCategorias();
->>>>>>> d7afbe0ce8af1f1e4aecf99529112b80ca624b4b
+
     private LogService log;
 
     public Catalogo(LogService log)
@@ -33,14 +30,9 @@ public class Catalogo
         {
             produtos.Add(sku, p);
             avl.Inserir(p);
-<<<<<<< HEAD
             arvoreCat.Inserir(p);
-            log.Registrar("Adicionar Produtos no Catalogo");
-=======
-            categorias.Inserir(p);
             if (registrar)
                 log.Registrar($"Produto cadastrado: {sku}");
->>>>>>> d7afbe0ce8af1f1e4aecf99529112b80ca624b4b
         }
     }
     public Produto RemoverProduto(string sku)
@@ -51,15 +43,8 @@ public class Catalogo
             pRemovido = produtos[sku];
             produtos.Remove(sku);
             avl.Remover(pRemovido);
-<<<<<<< HEAD
             arvoreCat.Remover(pRemovido.Categoria, pRemovido);
             log.Registrar("Remover Produtos do Catalogo");
-=======
-            categorias = new ArvoreCategorias();
-            foreach (Produto produto in produtos.Values)
-                categorias.Inserir(produto);
-            log.Registrar($"Produto removido: {sku}");
->>>>>>> d7afbe0ce8af1f1e4aecf99529112b80ca624b4b
             return pRemovido;
         }
         else
@@ -91,7 +76,7 @@ public class Catalogo
 
     public Produto[] BuscarPorCategoria(string categoria)
     {
-        return categorias.BuscarPorCategoria(categoria);
+        return arvoreCat.BuscarPorCategoria(categoria);
     }
 
     public void ListarTodosOsProdutos()
@@ -100,18 +85,5 @@ public class Catalogo
         foreach (Produto p in produtos.Values)
             Console.WriteLine(p.ToString() + " ");
         Console.WriteLine("====================================================================");
-    }
-
-    public void BuscarPorCategoria(string categoria)
-    {
-        Console.WriteLine("====================================================================");
-
-        Produto[] arrayP = arvoreCat.BuscarPorCategoria(categoria);
-        for (int i = 0; i < arrayP.Length; i++)
-        {
-            Console.WriteLine($"{arrayP[i].CodigoSku} || a{arrayP[i].Nome} || {arrayP[i].Categoria} || {arrayP[i].Categoria}");
-        }
-        Console.WriteLine("====================================================================");
-
     }
 }
