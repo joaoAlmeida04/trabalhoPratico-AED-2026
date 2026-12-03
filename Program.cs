@@ -3,9 +3,7 @@ class Program
 
     static void Main()
     {
-        string caminho = Path.GetFullPath("produtos_catalogo.csv");
-        if (!File.Exists(caminho))
-            caminho = Path.Combine(AppContext.BaseDirectory, "produtos_catalogo.csv");
+        string caminho = LocalizarCatalogo();
         string pastaLog = Path.Combine(Path.GetDirectoryName(caminho)!, "LOG");
         Directory.CreateDirectory(pastaLog);
         LogService log = new LogService(Path.Combine(pastaLog, "log_logistica.txt"));
@@ -19,6 +17,18 @@ class Program
         {
             log.Fechar();
         }
+    }
+
+    static string LocalizarCatalogo()
+    {
+        DirectoryInfo? pasta = new DirectoryInfo(AppContext.BaseDirectory);
+        while (pasta != null)
+        {
+            if (File.Exists(Path.Combine(pasta.FullName, "TrabalhoPraticoAED.csproj")))
+                return Path.Combine(pasta.FullName, "produtos_catalogo.csv");
+            pasta = pasta.Parent;
+        }
+        return Path.Combine(AppContext.BaseDirectory, "produtos_catalogo.csv");
     }
 
     static void AbrirMenu(Catalogo catalogo, string caminho, LogService log)
