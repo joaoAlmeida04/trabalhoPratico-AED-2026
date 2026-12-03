@@ -98,3 +98,5 @@
 03/12/2026 09:44:58 || Adicionar Produtos no Catalogo
 03/12/2026 09:44:58 || Adicionar Produtos no Catalogo
 03/12/2026 09:44:58 || Adicionar Produtos no Catalogo
+03/12/2026 13:15:00 || Produto cadastrado: teste
+03/12/2026 13:19:37 || Produto cadastrado: teste2
