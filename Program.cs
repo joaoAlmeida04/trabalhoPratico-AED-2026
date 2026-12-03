@@ -24,17 +24,10 @@ class Program
     static void AbrirMenu(Catalogo catalogo, string caminho, LogService log)
     {
         MenuRotas menuRotas = new MenuRotas(catalogo, log);
-        Console.WriteLine("Sistema de Logística e Gestão de Entregas");
-        Console.WriteLine($"{catalogo.QuantidadeProdutos()} produtos carregados.");
 
         while (true)
         {
-            Console.WriteLine("1. Gerenciar estoque");
-            Console.WriteLine("2. Montar rotas");
-            Console.WriteLine("3. Processar fila de despacho");
-            Console.WriteLine("4. Consultar histórico");
-            Console.WriteLine("0. Sair");
-            Console.Write("Opção: ");
+            ExibirMenuPrincipal(catalogo.QuantidadeProdutos());
             switch (Console.ReadLine())
             {
                 case "1":
@@ -53,11 +46,33 @@ class Program
                 case null:
                     return;
                 default:
-                    Console.WriteLine("Opção inválida.");
+                    Console.WriteLine("Opção inválida. Escolha um número de 0 a 4.");
                     break;
             }
         }
+    }
 
+    static void ExibirMenuPrincipal(int quantidadeProdutos)
+    {
+        Console.WriteLine();
+        if (!Console.IsOutputRedirected)
+            Console.ForegroundColor = ConsoleColor.Cyan;
+        Console.WriteLine("  ────────────────────────────────────────");
+        Console.WriteLine("        LOGÍSTICA E GESTÃO DE ENTREGAS");
+        Console.WriteLine("  ────────────────────────────────────────");
+        if (!Console.IsOutputRedirected)
+            Console.ResetColor();
+
+        Console.WriteLine($"  Menu principal   •   Produtos no catálogo: {quantidadeProdutos}");
+        Console.WriteLine();
+        Console.WriteLine("    [1]  Gerenciar estoque");
+        Console.WriteLine("    [2]  Montar rotas");
+        Console.WriteLine("    [3]  Processar fila de despacho");
+        Console.WriteLine("    [4]  Consultar histórico");
+        Console.WriteLine();
+        Console.WriteLine("    [0]  Sair");
+        Console.WriteLine();
+        Console.Write("  Escolha uma opção: ");
     }
 
     static bool CarregarProdutos(Catalogo c, string caminho)
@@ -119,8 +134,25 @@ class Program
         return true;
     }
 
+    public static int LerOrdem(string nome, string peso, string valor)
+    {
+        while (true)
+        {
+            Console.Write($"Exibir por: 0. Ordem original | 1. {nome} | 2. {peso} | 3. {valor}: ");
+            string? entrada = Console.ReadLine();
+            if (entrada == null || entrada == "")
+                return 0;
+            if (int.TryParse(entrada, out int ordem) && ordem >= 0 && ordem <= 3)
+                return ordem;
+            Console.WriteLine("Opção inválida.");
+        }
+    }
+
     public static decimal LerPreco(string texto)
     {
+        texto = texto.Trim();
+        if (texto.StartsWith("-"))
+            return -1;
         string[] partes = texto.Split('.');
         if (!long.TryParse(partes[0], out long reais) || reais < 0)
             return -1;

@@ -12,6 +12,7 @@ class CelulaDupla
 class ListaDuplamenteEncadeada
 {
     private CelulaDupla primeiro, ultimo;
+    private int quantidade;
 
     public ListaDuplamenteEncadeada()
     {
@@ -29,6 +30,7 @@ class ListaDuplamenteEncadeada
         else
             nova.prox.ant = nova;
         primeiro.prox = nova;
+        quantidade++;
     }
 
     public void InserirFim(Pacote pacote)
@@ -37,6 +39,7 @@ class ListaDuplamenteEncadeada
         nova.ant = ultimo;
         ultimo.prox = nova;
         ultimo = nova;
+        quantidade++;
     }
 
     private CelulaDupla? BuscarCelula(string codigo)
@@ -69,6 +72,7 @@ class ListaDuplamenteEncadeada
             ultimo = anterior;
         else
             atual.prox.ant = anterior;
+        quantidade--;
         return true;
     }
 
@@ -109,6 +113,52 @@ class ListaDuplamenteEncadeada
         {
             Console.WriteLine(atual.elemento);
             atual = atual.prox;
+        }
+    }
+
+    public Pacote[] CopiarPacotes()
+    {
+        Pacote[] copia = new Pacote[quantidade];
+        CelulaDupla? atual = primeiro.prox;
+        int i = 0;
+        while (atual != null)
+        {
+            copia[i++] = atual.elemento!;
+            atual = atual.prox;
+        }
+        return copia;
+    }
+
+    public void Navegar()
+    {
+        CelulaDupla? atual = primeiro.prox;
+        if (atual == null)
+            Console.WriteLine("Rota sem pacotes.");
+        while (atual != null)
+        {
+            Console.WriteLine($"Parada: {atual.elemento}");
+            Console.Write("1. Próxima | 2. Anterior | 0. Voltar: ");
+            switch (Console.ReadLine())
+            {
+                case "1":
+                    if (atual.prox != null)
+                        atual = atual.prox;
+                    else
+                        Console.WriteLine("Última parada.");
+                    break;
+                case "2":
+                    if (atual.ant != primeiro)
+                        atual = atual.ant;
+                    else
+                        Console.WriteLine("Primeira parada.");
+                    break;
+                case "0":
+                case null:
+                    return;
+                default:
+                    Console.WriteLine("Opção inválida.");
+                    break;
+            }
         }
     }
 }

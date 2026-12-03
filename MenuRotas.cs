@@ -31,6 +31,8 @@ class MenuRotas
             Console.WriteLine("7. Mostrar ordem de entrega");
             Console.WriteLine("8. Registrar quadra percorrida");
             Console.WriteLine("9. Desfazer última quadra");
+            Console.WriteLine("10. Navegar pelas paradas");
+            Console.WriteLine("11. Confirmar entrega de pacote");
             Console.WriteLine("0. Voltar");
             Console.Write("Opção: ");
             string? opcao = Console.ReadLine();
@@ -55,7 +57,7 @@ class MenuRotas
                     MoverPacote(rota, opcao == "5");
                     break;
                 case "7":
-                    rota.Pacotes.Mostrar();
+                    MostrarRota(rota);
                     break;
                 case "8":
                     Console.Write("Endereço de chegada: ");
@@ -73,6 +75,12 @@ class MenuRotas
                         Console.WriteLine("Nenhuma quadra para desfazer.");
                     else
                         log.Registrar($"Retorno de {nome} para {rota.EnderecoAtual}");
+                    break;
+                case "10":
+                    rota.Pacotes.Navegar();
+                    break;
+                case "11":
+                    ConfirmarEntrega(rota);
                     break;
                 case "0":
                 case null:
@@ -200,18 +208,67 @@ class MenuRotas
             Console.WriteLine("Pacote não encontrado ou já está no limite da rota.");
     }
 
+    private static void MostrarRota(RotaEntrega rota)
+    {
+        Pacote[] pacotes = rota.Pacotes.CopiarPacotes();
+        if (pacotes.Length == 0)
+        {
+            Console.WriteLine("Rota sem pacotes.");
+            return;
+        }
+        int ordem = Program.LerOrdem("Nome do cliente", "Peso total", "Valor total");
+        if (ordem != 0)
+            Insercao.OrdenarPacotes(pacotes, ordem);
+        foreach (Pacote pacote in pacotes)
+            Console.WriteLine(pacote);
+    }
+
+    private void ConfirmarEntrega(RotaEntrega rota)
+    {
+        Pacote? pacote = rota.Pacotes.Buscar(LerCodigo());
+        if (pacote == null)
+        {
+            Console.WriteLine("Pacote não encontrado nesta rota.");
+            return;
+        }
+        if (!pacote.Pedido.Despachado)
+        {
+            Console.WriteLine("O pedido ainda aguarda despacho.");
+            return;
+        }
+        if (!string.Equals(rota.EnderecoAtual, pacote.Endereco, StringComparison.OrdinalIgnoreCase))
+            rota.PercorrerQuadra(pacote.Endereco);
+        rota.Pacotes.Remover(pacote.Codigo);
+        string mensagem = $"Pacote {pacote.Codigo} entregue a {pacote.Pedido.NomeCliente} em {pacote.Endereco} por {rota.NomeEntregador}.";
+        log.Registrar(mensagem);
+        Console.WriteLine(mensagem);
+    }
+
     public void ProcessarFila()
     {
-        while (!fila.EstaVazia())
+        while (true)
         {
             fila.Mostrar();
-            Console.Write("1. Despachar o primeiro pedido | 0. Voltar: ");
+            Console.Write("1. Despachar o primeiro pedido | 2. Receber novo pedido | 0. Voltar: ");
             string? opcao = Console.ReadLine();
             if (opcao == "0" || opcao == null)
                 return;
-            if (opcao == "1")
+            if (opcao == "2")
             {
-                Pedido pedido = fila.Desenfileirar()!;
+                Console.Write("Nome do entregador: ");
+                string nome = LerTexto();
+                if (nome != "")
+                    InserirPacote(ObterRota(nome), false);
+            }
+            else if (opcao == "1")
+            {
+                Pedido? pedido = fila.Desenfileirar();
+                if (pedido == null)
+                {
+                    Console.WriteLine("Nenhum pedido para despachar.");
+                    continue;
+                }
+                pedido.Despachado = true;
                 string mensagem = $"Pedido {pedido.Codigo} despachado para {pedido.NomeEntregador}.";
                 log.Registrar(mensagem);
                 Console.WriteLine(mensagem);
@@ -219,7 +276,6 @@ class MenuRotas
             else
                 Console.WriteLine("Opção inválida.");
         }
-        Console.WriteLine("Fila de despacho vazia.");
     }
 
     public void ConsultarHistorico()

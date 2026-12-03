@@ -10,6 +10,6 @@ class Pacote
 
     public override string ToString()
     {
-        return $"{Codigo} | {Pedido.NomeCliente} | {Endereco} | {Pedido.Quantidade} x {Pedido.Produto.Nome}";
+        return $"{Codigo} | {Pedido.NomeCliente} | {Endereco} | {Pedido.Quantidade} x {Pedido.Produto.Nome} | {Pedido.PesoTotal()} g | R$ {Pedido.ValorTotal():F2}";
     }
 }

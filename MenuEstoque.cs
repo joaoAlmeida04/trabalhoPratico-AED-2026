@@ -10,6 +10,7 @@ class MenuEstoque
             Console.WriteLine("2. Buscar por categoria");
             Console.WriteLine("3. Cadastrar produto");
             Console.WriteLine("4. Listar produtos");
+            Console.WriteLine("5. Buscar por faixa de preço");
             Console.WriteLine("0. Voltar");
             Console.Write("Opção: ");
             switch (Console.ReadLine())
@@ -24,15 +25,20 @@ class MenuEstoque
                 case "2":
                     Produto[] produtos = catalogo.BuscarPorCategoria(LerCampo("Categoria"));
                     if (produtos.Length == 0)
+                    {
                         Console.WriteLine("Nenhum produto nesta categoria.");
-                    foreach (Produto produto in produtos)
-                        Console.WriteLine(produto);
+                        break;
+                    }
+                    MostrarResultado(produtos);
                     break;
                 case "3":
                     Cadastrar(catalogo, caminho);
                     break;
                 case "4":
                     catalogo.ListarTodosOsProdutos();
+                    break;
+                case "5":
+                    BuscarPorPreco(catalogo);
                     break;
                 case "0":
                 case null:
@@ -48,6 +54,31 @@ class MenuEstoque
     {
         Console.Write($"{nome}: ");
         return (Console.ReadLine() ?? "").Trim();
+    }
+
+    private static void MostrarResultado(Produto[] produtos)
+    {
+        int ordem = Program.LerOrdem("Nome do produto", "Peso", "Preço");
+        if (ordem != 0)
+            Insercao.OrdenarProdutos(produtos, ordem);
+        foreach (Produto produto in produtos)
+            Console.WriteLine(produto);
+    }
+
+    private static void BuscarPorPreco(Catalogo catalogo)
+    {
+        decimal minimo = Program.LerPreco(LerCampo("Preço mínimo").Replace(',', '.'));
+        decimal maximo = Program.LerPreco(LerCampo("Preço máximo").Replace(',', '.'));
+        if (minimo < 0 || maximo < minimo)
+        {
+            Console.WriteLine("Faixa inválida. Informe preços em ordem crescente.");
+            return;
+        }
+        Produto[] produtos = catalogo.BuscarPorFaixaDePreco(minimo, maximo);
+        if (produtos.Length == 0)
+            Console.WriteLine("Nenhum produto nesta faixa de preço.");
+        else
+            MostrarResultado(produtos);
     }
 
     private static void Cadastrar(Catalogo catalogo, string caminho)

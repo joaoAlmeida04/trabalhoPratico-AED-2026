@@ -79,6 +79,11 @@ public class Catalogo
         return arvoreCat.BuscarPorCategoria(categoria);
     }
 
+    public Produto[] BuscarPorFaixaDePreco(decimal minimo, decimal maximo)
+    {
+        return avl.BuscarPorFaixaDePreco(minimo, maximo).ToArray();
+    }
+
     public void ListarTodosOsProdutos()
     {
         Console.WriteLine("====================================================================");

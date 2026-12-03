@@ -43,6 +43,57 @@ class ArvoreCategorias
         else
             no.AdicionarProduto(produto);
 
+        return Balancear(no);
+    }
+
+    private static int Altura(NoCategoria? no)
+    {
+        return no == null ? 0 : no.Altura;
+    }
+
+    private static void AtualizarAltura(NoCategoria no)
+    {
+        no.Altura = 1 + Math.Max(Altura(no.Esquerda), Altura(no.Direita));
+    }
+
+    private static NoCategoria GirarEsquerda(NoCategoria no)
+    {
+        NoCategoria novaRaiz = no.Direita!;
+        no.Direita = novaRaiz.Esquerda;
+        novaRaiz.Esquerda = no;
+        AtualizarAltura(no);
+        AtualizarAltura(novaRaiz);
+        return novaRaiz;
+    }
+
+    private static NoCategoria GirarDireita(NoCategoria no)
+    {
+        NoCategoria novaRaiz = no.Esquerda!;
+        no.Esquerda = novaRaiz.Direita;
+        novaRaiz.Direita = no;
+        AtualizarAltura(no);
+        AtualizarAltura(novaRaiz);
+        return novaRaiz;
+    }
+
+    private static NoCategoria Balancear(NoCategoria no)
+    {
+        AtualizarAltura(no);
+        int fator = Altura(no.Direita) - Altura(no.Esquerda);
+        if (fator > 1)
+        {
+            NoCategoria direita = no.Direita!;
+            if (Altura(direita.Esquerda) > Altura(direita.Direita))
+                no.Direita = GirarDireita(direita);
+            return GirarEsquerda(no);
+        }
+        if (fator < -1)
+        {
+            NoCategoria esquerda = no.Esquerda!;
+            if (Altura(esquerda.Direita) > Altura(esquerda.Esquerda))
+                no.Esquerda = GirarEsquerda(esquerda);
+            return GirarDireita(no);
+        }
         return no;
     }
 
@@ -178,7 +229,7 @@ class ArvoreCategorias
             no.Direita = RemoverNo(no.Direita, sucessor.Categoria);
         }
 
-        return no;
+        return Balancear(no);
     }
 }
 class NoProduto
@@ -201,6 +252,7 @@ class NoCategoria
     public int Quantidade;
     public NoCategoria? Esquerda;
     public NoCategoria? Direita;
+    public int Altura = 1;
 
     public NoCategoria(string categoria)
     {

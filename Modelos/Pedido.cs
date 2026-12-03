@@ -5,6 +5,7 @@ class Pedido
     public Produto Produto { get; set; } = new Produto();
     public int Quantidade { get; set; }
     public string NomeEntregador { get; set; } = "";
+    public bool Despachado { get; set; }
 
     public decimal ValorTotal()
     {
