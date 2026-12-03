@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-public class MergeSort
+public class OrdenacaoMergeSort
 {
     public void MergeSort(int[] v, int esq, int dir)
     {
