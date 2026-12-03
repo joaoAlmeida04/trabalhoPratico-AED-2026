@@ -62,7 +62,7 @@ class MenuEstoque
         if (ordem != 0)
             Insercao.OrdenarProdutos(produtos, ordem);
         foreach (Produto produto in produtos)
-            Console.WriteLine(produto);
+            Console.WriteLine(produto.ToString());
     }
 
     private static void BuscarPorPreco(Catalogo catalogo)
